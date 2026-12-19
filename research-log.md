@@ -93,3 +93,24 @@ landed.
    records both paths.
 3. Server-side scoring adoption — changes the practice UX; ADR-EXAM-1
    documents the trade-off for the owner's call.
+
+## R7 addendum — CI was red before the docs push (verified)
+
+**Evidence (fetched during restoration):**
+- Commit `69dfa21` ("ci: add client and server build workflow") — the commit
+  that *added* the CI workflow — has a **CI failure** run
+  (50292164618) with exactly:
+  `src/utils/evaluation.ts(254,5)` and `(286,5)`: **TS6133 'question' is
+  declared but its value is never used**.
+- The "success" runs on the same commit are all Dependabot
+  dependency-graph updates (`dynamic/dependabot/dependabot-updates` path),
+  not the CI workflow.
+- All CI runs after the docs batch fail with the identical pre-existing
+  errors; the docs touched no `src/` or `server/` files.
+
+**Conclusion:** the build gate has been red since it was introduced — a
+pre-existing code defect (two unused function parameters), unrelated to the
+documentation restoration. Recorded here rather than silently claiming
+"CI green". The fix (removing/underscoring the unused params) is a one-line
+code change, which this docs pass does not make — flagged to the maintainer
+alongside the roadmap items ([roadmap.md](roadmap.md) §1 note).
